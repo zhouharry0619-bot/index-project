@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harry Zhou - 个人名片</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #e8dcc8;
+            background-image:
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, 0.03) 2px,
+                    rgba(0, 0, 0, 0.03) 4px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, 0.03) 2px,
+                    rgba(0, 0, 0, 0.03) 4px
+                );
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 启动页面 */
+        #start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(ellipse at center, #f0e6d3 0%, #e8dcc8 100%);
+            z-index: 1000;
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        #start-screen.hidden {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+        }
+
+        /* 红色圆形按钮 */
+        .arcade-button {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ff4444, #cc0000 60%, #990000 100%);
+            border: 8px solid #660000;
+            box-shadow:
+                0 8px 0 #440000,
+                0 15px 30px rgba(0, 0, 0, 0.3),
+                inset 0 -10px 20px rgba(0, 0, 0, 0.3),
+                inset 0 10px 20px rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.1s ease;
+            position: relative;
+        }
+
+        .arcade-button:hover {
+            transform: translateY(2px);
+            box-shadow:
+                0 6px 0 #440000,
+                0 12px 25px rgba(0, 0, 0, 0.3),
+                inset 0 -10px 20px rgba(0, 0, 0, 0.3),
+                inset 0 10px 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .arcade-button:active {
+            transform: translateY(6px);
+            box-shadow:
+                0 2px 0 #440000,
+                0 5px 15px rgba(0, 0, 0, 0.3),
+                inset 0 -5px 15px rgba(0, 0, 0, 0.4),
+                inset 0 5px 10px rgba(255, 255, 255, 0.1);
+        }
+
+        .arcade-button span {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ffffff;
+            text-shadow:
+                2px 2px 0 #660000,
+                -2px -2px 0 rgba(255, 255, 255, 0.2);
+            letter-spacing: 2px;
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        /* 按钮光晕效果 */
+        .arcade-button::before {
+            content: '';
+            position: absolute;
+            top: 15%;
+            left: 20%;
+            width: 30%;
+            height: 20%;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            filter: blur(3px);
+        }
+
+        /* ====================
+           主内容区域
+           ==================== */
+        #main-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in;
+            padding: 40px 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        #main-content.visible {
+            display: block;
+            opacity: 1;
+        }
+
+        /* 像素边框卡片 */
+        .pixel-card {
+            background: #f5ead8;
+            border: 4px solid #000;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 8px 8px 0 #000;
+            position: relative;
+        }
+
+        .pixel-card::before {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            right: 4px;
+            bottom: 4px;
+            border: 2px solid #000;
+            pointer-events: none;
+        }
+
+        /* 标题样式 */
+        h1 {
+            font-size: 32px;
+            color: #000;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 0 #8b7355;
+            letter-spacing: 3px;
+        }
+
+        h2 {
+            font-size: 18px;
+            color: #8b7355;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px dashed #8b7355;
+        }
+
+        /* 信息列表 */
+        .info-list {
+            list-style: none;
+            font-size: 14px;
+            line-height: 2.5;
+        }
+
+        .info-list li {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .info-label {
+            color: #8b7355;
+            min-width: 80px;
+        }
+
+        .info-value {
+            color: #000;
+            font-weight: bold;
+        }
+
+        /* 兴趣标签 */
+        .interest-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .tag {
+            padding: 10px 20px;
+            background: #000;
+            color: #fff;
+            font-size: 12px;
+            border: 3px solid #000;
+            box-shadow: 4px 4px 0 #8b7355;
+            transition: all 0.1s ease;
+        }
+
+        .tag:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 #8b7355;
+        }
+
+        .tag.game {
+            background: #ff6b6b;
+        }
+
+        .tag.sport {
+            background: #4ecdc4;
+        }
+
+        /* 像素星星装饰 */
+        .pixel-star {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            background: #ffd700;
+            clip-path: polygon(
+                50% 0%,
+                61% 35%,
+                98% 35%,
+                68% 57%,
+                79% 91%,
+                50% 70%,
+                21% 91%,
+                32% 57%,
+                2% 35%,
+                39% 35%
+            );
+            margin-right: 10px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 24px;
+            }
+
+            .arcade-button {
+                width: 150px;
+                height: 150px;
+            }
+
+            .arcade-button span {
+                font-size: 14px;
+            }
+
+            .pixel-card {
+                padding: 20px;
+            }
+
+            .info-list {
+                font-size: 12px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- 启动页面 -->
+    <div id="start-screen">
+        <!-- 启动按钮 -->
+        <button class="arcade-button" onclick="startGame()">
+            <span>HARRY<br>ZHOU</span>
+        </button>
+    </div>
+
+    <!-- 主内容区域 -->
+    <div id="main-content">
+        <div class="pixel-card">
+            <h1>PLAYER SELECT</h1>
+            <h2>基本信息</h2>
+            <ul class="info-list">
+                <li>
+                    <span class="pixel-star"></span>
+                    <span class="info-label">玩家名:</span>
+                    <span class="info-value">Harry Zhou</span>
+                </li>
+                <li>
+                    <span class="pixel-star"></span>
+                    <span class="info-label">等级:</span>
+                    <span class="info-value">LV.15</span>
+                </li>
+                <li>
+                    <span class="pixel-star"></span>
+                    <span class="info-label">出生日期:</span>
+                    <span class="info-value">2010.06.19</span>
+                </li>
+                <li>
+                    <span class="pixel-star"></span>
+                    <span class="info-label">职业:</span>
+                    <span class="info-value">学生</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="pixel-card">
+            <h2>技能树 / INTERESTS</h2>
+            <p style="font-size: 14px; margin-bottom: 10px;">已解锁领域:</p>
+            <div class="interest-tags">
+                <span class="tag game">🎮 瓦罗兰特</span>
+                <span class="tag game">🎮 Apex英雄</span>
+                <span class="tag sport">🚣 赛艇</span>
+                <span class="tag sport">🤿 深潜</span>
+            </div>
+        </div>
+
+        <div class="pixel-card">
+            <h2>任务日志 / MORE INFO</h2>
+            <p style="font-size: 14px; color: #8b7355; text-align: center;">
+                [ 待解锁内容... ]
+            </p>
+        </div>
+    </div>
+
+    <script>
+        function startGame() {
+            const startScreen = document.getElementById('start-screen');
+            const mainContent = document.getElementById('main-content');
+
+            console.log('START!');
+
+            // 隐藏启动页面
+            startScreen.classList.add('hidden');
+
+            // 显示主内容
+            setTimeout(() => {
+                mainContent.classList.add('visible');
+            }, 500);
+        }
+    </script>
+</body>
+</html>
